@@ -37,6 +37,7 @@ interface ActionInputs {
   manifestFile?: string;
   proxyServer?: string;
   targetBranch?: string;
+  changesBranch?: string;
   skipGitHubRelease?: boolean;
   skipGitHubPullRequest?: boolean;
   skipLabeling?: boolean;
@@ -54,6 +55,7 @@ function parseInputs(): ActionInputs {
     path: getOptionalInput('path'),
     repoUrl: core.getInput('repo-url') || process.env.GITHUB_REPOSITORY || '',
     targetBranch: getOptionalInput('target-branch'),
+    changesBranch: getOptionalInput('changes-branch'),
     configFile: core.getInput('config-file') || DEFAULT_CONFIG_FILE,
     manifestFile: core.getInput('manifest-file') || DEFAULT_MANIFEST_FILE,
     githubApiUrl: core.getInput('github-api-url') || DEFAULT_GITHUB_API_URL,
@@ -104,16 +106,17 @@ function loadOrBuildManifest(
       {
         fork: inputs.fork,
         skipLabeling: inputs.skipLabeling,
+        changesBranch: inputs.changesBranch,
       },
       inputs.path
     );
   }
-  const manifestOverrides = inputs.fork || inputs.skipLabeling
-    ? {
-        fork: inputs.fork,
-        skipLabeling: inputs.skipLabeling,
-      }
-    : {};
+  const manifestOverrides: Record<string, unknown> = {};
+  if (inputs.fork !== undefined) manifestOverrides.fork = inputs.fork;
+  if (inputs.skipLabeling !== undefined)
+    manifestOverrides.skipLabeling = inputs.skipLabeling;
+  if (inputs.changesBranch)
+    manifestOverrides.changesBranch = inputs.changesBranch;
   core.debug('Loading manifest from config file');
   return Manifest.fromManifest(
     github,
