@@ -1,6 +1,6 @@
 name: 'release-please-action'
-description: 'automated releases based on conventional commits'
-author: Google LLC
+description: 'automated releases based on conventional commits with two-branch support'
+author: HiddenLayer Inc.
 inputs:
   token:
     description: 'GitHub token for creating and grooming release PRs, defaults to using secrets.GITHUB_TOKEN'
@@ -16,6 +16,10 @@ inputs:
     default: ''
   target-branch:
     description: branch to open pull release PR against (detected by default)
+    required: false
+    default: ''
+  changes-branch:
+    description: 'Branch where changes accumulate. When set, commits are read from this branch while the release PR targets target-branch.'
     required: false
     default: ''
   config-file:
